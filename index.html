@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<body style="margin:0; background:#0a0a0a; font-family:'Segoe UI',sans-serif; color:#fff;">
+
+<!-- 🔥 TITLE -->
+<div style="
+padding:12px;
+font-weight:900;
+font-size:13px;
+letter-spacing:2px;
+text-transform:uppercase;
+color:#ffae00;
+border-bottom:2px solid #ff3c00;
+text-shadow:0 0 10px #ff3c00,0 0 20px #ff6a00;
+">
+🔥 Inferno Members Feed
+</div>
+
+<!-- 🔥 CONTAINER -->
+<div id="box" style="
+height:280px;
+overflow:hidden;
+position:relative;
+background:linear-gradient(to bottom,#0a0a0a,#000);
+border:1px solid rgba(255,60,0,0.2);
+box-shadow:inset 0 0 25px rgba(255,60,0,0.1);
+">
+
+<div id="members" style="position:absolute; width:100%;"></div>
+
+</div>
+
+<script>
+const club = "group-a162138be57d83c3500191b84a4b325d";
+
+fetch(`https://api.chess.com/pub/club/${club}/members`)
+.then(r=>r.json())
+.then(d=>{
+
+let all=[
+...(d.weekly||[]),
+...(d.monthly||[]),
+...(d.all_time||[])
+];
+
+// remove duplicates
+let seen=new Set();
+all=all.filter(u=>{
+if(seen.has(u.username)) return false;
+seen.add(u.username);
+return true;
+});
+
+let html="";
+
+all.forEach((u,i)=>{
+
+// NEW tag logic (first ~10 are newest)
+let isNew = i < 10;
+
+html+=`
+<div style="
+display:flex;
+align-items:center;
+gap:10px;
+padding:8px;
+border-bottom:1px solid rgba(255,60,0,0.15);
+transition:0.2s;
+color:#cfcfcf;
+"
+onmouseover="this.style.color='#ffae00';this.style.textShadow='0 0 8px #ff6a00';"
+onmouseout="this.style.color='#cfcfcf';this.style.textShadow='none';"
+>
+
+<img src="https://images.chesscomfiles.com/uploads/v1/user/${u.username}.jpg"
+style="
+width:28px;
+height:28px;
+border-radius:50%;
+box-shadow:0 0 10px rgba(255,60,0,0.4);
+">
+
+<a href="https://www.chess.com/member/${u.username}" target="_blank"
+style="text-decoration:none;color:inherit;font-weight:700;">
+${u.username}
+</a>
+
+${isNew ? `<span style="
+margin-left:auto;
+font-size:9px;
+background:#ff3c00;
+padding:2px 6px;
+border-radius:4px;
+font-weight:900;
+box-shadow:0 0 10px #ff3c00;
+">NEW</span>` : ""}
+
+</div>
+`;
+});
+
+document.getElementById("members").innerHTML = html;
+
+// 🔥 SMOOTH AUTO SCROLL (NO KEYFRAMES)
+let y = 0;
+const box = document.getElementById("members");
+
+function scroll(){
+y -= 0.3;
+
+// reset loop
+if(Math.abs(y) > box.scrollHeight){
+y = 280;
+}
+
+box.style.transform = `translateY(${y}px)`;
+
+requestAnimationFrame(scroll);
+}
+
+scroll();
+
+})
+.catch(()=>{
+document.getElementById("members").innerHTML="<div style='color:red;padding:10px;'>FAILED TO LOAD</div>";
+});
+</script>
+
+</body>
+</html>
